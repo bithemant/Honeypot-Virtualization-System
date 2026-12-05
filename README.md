@@ -10,6 +10,15 @@ Open the app and you land on a login page. Once in, you get a terminal connected
 
 An admin dashboard shows every connected session, a live feed of all commands typed, and the scoreboard. From the dashboard the admin can kick or ban a session, send a message to a user, run a command on a user's terminal, rename a user, and unban IPs.
 
+## How it works
+
+1. Flask serves the frontend from `frontend/` — `/` returns `login.html`, and any other path serves its static file.
+2. When a terminal connects over SocketIO, the server creates a fresh `VirtualShell()` just for that session and stores it in a `sessions` dict keyed by session id, together with the visitor's IP and alias — so every player gets their own separate shell and file system.
+3. Every command arrives as a `command` event. The server logs it first — timestamp, IP, session id, command and working directory — then runs it through that session's shell. The result goes back as a `response` event with the output and the next prompt, and the log entry is broadcast to the admin dashboard as `new_log`.
+4. Finding a flag fires a `flag_found` event back to the player (points, total score, time taken) and a `score_update` to the admin. A message to the admin (`msg` command) travels as a `user_message` event; `exit` disconnects the session.
+5. The admin dashboard reads three endpoints — `GET /api/logs` (the full command feed), `GET /api/flags` (all 10 flags with points and difficulty, cheapest first, plus the 440-point max) and `GET /api/scores` (every active session's score and flags found, highest first) — and sends actions back over SocketIO as `admin_action` events: kick, ban, message, run a command on a player's terminal, rename, unban.
+6. Banned IPs are refused at connect time with a `server_force_disconnect` ("YOU HAVE BEEN BANNED"). On localhost, each connection gets a random fake `10.0.0.x` address so banning can be tested with several "users" from one machine.
+
 ## Features
 
 - Virtual shell with an in-memory Linux-like file system (`/home/user`, `/etc`, `/var/log`, `/root`, `/tmp`, …)
