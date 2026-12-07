@@ -39,14 +39,14 @@ def get_logs():
 
 @app.route('/api/flags')
 def get_flags():
-    """Return flag details for admin reference"""
+    """Return flag metadata for admin reference (never the flag values:
+    anyone could otherwise read every answer without playing)"""
     flag_list = []
     for path, info in FLAGS.items():
         flag_list.append({
             'path': path,
             'points': info['points'],
             'difficulty': info.get('difficulty', 'Unknown'),
-            'flag': info['content']
         })
     flag_list.sort(key=lambda x: x['points'])
     return jsonify({'flags': flag_list, 'max_score': MAX_SCORE, 'total_flags': len(FLAGS)})
