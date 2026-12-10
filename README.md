@@ -68,6 +68,39 @@ score
 
 The full flag list and hints are in `CTF_FLAGS_GUIDE.txt`.
 
+## Try it
+
+Once the terminal opens, you start in `/home/user`. The first flag is in plain sight:
+
+```bash
+ls
+cat user.txt
+```
+
+Reading a flag file with `cat` captures it automatically — that's 10 points. Check your total with `score`.
+
+Most flags hide in dotfiles — files plain `ls` doesn't show. List them with `ls -a`:
+
+```bash
+ls -a
+cat .bash_history
+```
+
+That's the second flag (15 points). Hidden files and folders are the running theme: `.htaccess`, `.classified`, `.cache_key`, `.backdoor` and the `.ssh` folder all hide flags. If you'd rather type a flag in by hand, use `submit FLAG{...}`. The full list, points and hints live in `CTF_FLAGS_GUIDE.txt` if you get stuck.
+
+## Admin dashboard
+
+Open http://127.0.0.1:5000/admin.html while players are connected. You get a live list of sessions, the command feed and the scoreboard, and for any session you can:
+
+- **Kick** — disconnects that player ("Kicked by Admin").
+- **Ban** — bans the player's IP, so reconnects are refused ("YOU HAVE BEEN BANNED"). On localhost every connection gets a random fake `10.0.0.x` address, so banning works per session there.
+- **Message** — sends a message into that player's terminal.
+- **Execute** — runs a command on the player's terminal, so they see it happen.
+- **Rename** — changes the player's alias (they get an "ADMIN CHANGED YOUR ALIAS TO: ..." message).
+- **Unban** — removes an IP from the banned list.
+
+Note: this demo has no admin login check — the code even says so ("In real app, verify admin token here"). Anyone who can reach the admin page can use it, so don't expose the app publicly.
+
 ## Project structure
 
 ```
