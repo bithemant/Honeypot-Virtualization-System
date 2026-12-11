@@ -101,6 +101,29 @@ Open http://127.0.0.1:5000/admin.html while players are connected. You get a liv
 
 Note: this demo has no admin login check — the code even says so ("In real app, verify admin token here"). Anyone who can reach the admin page can use it, so don't expose the app publicly.
 
+## API reference
+
+The three read-only endpoints the admin dashboard uses can also be queried directly while the server is running:
+
+```bash
+curl http://127.0.0.1:5000/api/logs
+curl http://127.0.0.1:5000/api/flags
+curl http://127.0.0.1:5000/api/scores
+```
+
+- `GET /api/logs` — every command typed so far, as a list of entries with `timestamp`, `ip`, `session_id`, `command` and `cwd` (the player's working directory when they ran it).
+- `GET /api/flags` — flag metadata only: a `flags` list of `path`, `points` and `difficulty`, sorted cheapest first, plus `max_score` and `total_flags`. The flag values themselves are never returned.
+- `GET /api/scores` — one entry per active session with `sid`, `ip`, `alias`, `score`, `flags_found`, `total_flags` and `max_score`, sorted by score, highest first. A player disappears from this list as soon as they disconnect.
+
+None of these endpoints checks authentication, which is another reason to run the app locally or on a trusted network only.
+
+## Known limitations
+
+- **All state is in memory.** Sessions, command logs, scores and banned IPs live in plain Python dicts, lists and a set in `backend/app.py` — restarting the server clears the logs, resets every score and unbans every IP. There is no database.
+- **No admin authentication.** As noted above, anyone who can reach `admin.html` or the `/api/` endpoints can watch sessions and use the admin actions.
+- **Development server settings.** The app starts with `socketio.run(app, debug=True, port=5000)`, so the port is fixed at 5000 and Flask debug mode is on; CORS is open to all origins (`origins: "*"`). Fine for a local demo or a classroom CTF, not for a public deployment as-is.
+- **Unpinned dependencies.** `backend/requirements.txt` lists `flask`, `flask-socketio`, `flask-cors` and `eventlet` without versions, so a fresh install always takes the latest releases.
+
 ## Project structure
 
 ```
