@@ -22,7 +22,7 @@ An admin dashboard shows every connected session, a live feed of all commands ty
 ## Features
 
 - Virtual shell with an in-memory Linux-like file system (`/home/user`, `/etc`, `/var/log`, `/root`, `/tmp`, …)
-- Shell commands: `ls`, `cd`, `cat`, `mkdir`, `echo`, `rm`, `touch`, `history`, `sudo`, `scan`, `trace`, `decrypt`, `ifconfig`, `netstat`, `ps`, `score`, `submit`, `msg`, `clear`, `exit`
+- Shell commands: `ls`, `cd`, `pwd`, `cat`, `echo`, `mkdir`, `rm`, `touch`, `sudo`, `clear`, `exit`, `whoami`, `id`, `uname`, `hostname`, `date`, `uptime`, `history`, `ifconfig`, `ip`, `netstat`, `ps`, `scan`, `trace`, `decrypt`, `msg`, `submit`, `score`, `w`, `who`, `help` (see [Shell commands](#shell-commands))
 - CTF mode: 10 hidden flags worth 440 points in total, from Easy (10 pts) to Expert (100 pts)
 - Automatic flag capture when a flag file is read with `cat`, plus manual `submit`
 - Live scoreboard with per-player score and flags found
@@ -87,6 +87,17 @@ cat .bash_history
 ```
 
 That's the second flag (15 points). Hidden files and folders are the running theme: `.htaccess`, `.classified`, `.cache_key`, `.backdoor` and the `.ssh` folder all hide flags. If you'd rather type a flag in by hand, use `submit FLAG{...}`. The full list, points and hints live in `CTF_FLAGS_GUIDE.txt` if you get stuck.
+
+## Shell commands
+
+Type `help` in the terminal for the built-in list. Everything runs against your session's in-memory file system — nothing touches the host machine — and an unknown command answers `<command>: command not found`.
+
+| Group | Commands | Notes |
+|---|---|---|
+| Files | `ls`, `cd`, `pwd`, `cat`, `echo`, `mkdir`, `rm`, `touch` | `ls -a` shows dotfiles, `ls -l` shows the long listing, and `ls <dir>` lists another directory. `cd` with no argument does nothing (it does not go home, unlike a real shell). `mkdir`, `rm` and `touch` each take one path; `echo` prints its arguments back. |
+| Identity & system | `whoami`, `id`, `uname`, `hostname`, `date`, `uptime`, `history`, `w`, `who` | `uname -a` prints the full fake kernel line; plain `uname` prints `Linux`. `history` is numbered and includes the `history` command itself. `w` and `who` do the same thing. |
+| Network (simulated) | `ifconfig`, `ip`, `netstat`, `scan`, `trace`, `ps` | `ip` is an alias for `ifconfig`. `scan [target]` prints fake nmap-style output (default target `192.168.1.1`, a random 2–5 of the six canned ports shown open); `trace [target]` prints a fake traceroute (default `target-server.com`). `ps aux` (or `ps -aux`) switches to the detailed process listing. No real network traffic is sent. |
+| CTF & session | `submit`, `score`, `msg`, `decrypt`, `sudo`, `clear`, `exit` | `submit FLAG{...}` submits a flag by hand and rejects duplicates and invalid flags; `score` shows points, flags captured and elapsed time. `msg <text>` sends a message to the admin. `decrypt` plays a canned decryption sequence. `sudo <command>` simply runs the command — there is no password prompt. |
 
 ## Admin dashboard
 
