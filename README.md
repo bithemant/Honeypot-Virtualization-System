@@ -128,6 +128,21 @@ curl http://127.0.0.1:5000/api/scores
 
 None of these endpoints checks authentication, which is another reason to run the app locally or on a trusted network only.
 
+## Testing the backend
+
+`backend/test_client.py` is a small Socket.IO client script for poking the server without a browser. It is not an automated test suite — it prints what the server sends back and makes no assertions.
+
+Start the server first (`python app.py` in `backend/`), then run the client from the same `backend/` directory:
+
+```bash
+pip install python-socketio
+python test_client.py
+```
+
+`python-socketio` is a separate install: the client imports it as `socketio`, and it is not in `backend/requirements.txt` (which lists `flask`, `flask-socketio`, `flask-cors` and `eventlet` for the server).
+
+On connect, the script prints its session id, sends a `ping` event (the server answers with a `pong` carrying the current time) and then sends an `ls` command, printing the `response` it gets back. It also prints any `server_message`, a `connect_error` if the connection fails, and the disconnect. It connects to `http://localhost:5000` using the `websocket` and `polling` transports, then waits in `sio.wait()` until you stop it — client and engine logging are switched on (`logger=True`, `engineio_logger=True`), so the output is verbose.
+
 ## Known limitations
 
 - **All state is in memory.** Sessions, command logs, scores and banned IPs live in plain Python dicts, lists and a set in `backend/app.py` — restarting the server clears the logs, resets every score and unbans every IP. There is no database.
